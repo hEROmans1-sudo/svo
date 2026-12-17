@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заявка принята</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><a class="back" href="{{ url_for('index') }}">← Назад</a><h1>Готово</h1></header>
+<main class="card">
+  <p class="ok">Заявка сохранена в базу.</p>
+  <a class="big-btn" href="{{ url_for('form') }}">✍ Ещё одна заявка</a>
+</main>
+</body>
+</html>
