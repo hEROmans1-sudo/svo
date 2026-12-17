@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>База заявок</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><a class="back" href="{{ url_for('index') }}">← Назад</a><h1>База заявок</h1></header>
+<main class="card">
+  <a class="big-btn export" href="{{ url_for('export') }}">⬇ Выгрузить в Excel</a>
+
+  <div class="filters">
+    {% for col, title in columns %}
+      <input name="f-{{ col }}" placeholder="Фильтр: {{ title }}"
+             value="{{ filters[col] }}" data-col="{{ col }}">
+    {% endfor %}
+  </div>
+
+  <table id="tbl">
+    <thead>
+      <tr>
+        {% for col, title in columns %}
+          <th data-sort="{{ col }}" class="{{ 'sort-asc' if sort==col else '' }}">
+            {{ title }}{% if sort==col %} ▲{% endif %}
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.comment }}</td>
+          <td>{{ r.branch }}</td>
+          <td>{{ r.age_group }}</td>
+          <td>{{ r.child_name }}</td>
+          <td>{{ r.age }}</td>
+          <td>{{ r.parent_name }}</td>
+          <td>{{ r.parent_phone }}</td>
+          <td>{{ r.created_at.strftime('%d.%m.%Y %H:%M') if r.created_at else '' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="{{ columns|length }}" class="empty">Заявок пока нет</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</main>
+<script>
+// Фильтрация: перезагружаем страницу с ?col=… параметрами (работает и с телефона)
+const filters = document.querySelectorAll(".filters input");
+filters.forEach(inp => {
+  inp.addEventListener("input", () => {
+    const params = new URLSearchParams(window.location.search);
+    filters.forEach(i => { if (i.value.trim()) params.set(i.dataset.col, i.value.trim()); else params.delete(i.dataset.col); });
+    params.set("sort", "{{ sort }}");
+    window.location.search = params.toString();
+  });
+});
+
+// Сортировка по клику на заголовок: ФИО — по алфавиту (А→Я), повторный клик — обратно
+document.querySelectorAll("th[data-sort]").forEach(th => {
+  th.addEventListener("click", () => {
+    const col = th.dataset.sort;
+    const params = new URLSearchParams(window.location.search);
+    const cur = params.get("sort");
+    params.set("sort", col === cur ? "created_at" : col);
+    window.location.search = params.toString();
+  });
+});
+</script>
+</body>
+</html>
