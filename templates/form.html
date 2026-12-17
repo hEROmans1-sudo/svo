@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новая заявка</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header><a class="back" href="{{ url_for('index') }}">← Назад</a><h1>Новая заявка</h1></header>
+<main class="card">
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+  <form method="post" id="claim-form">
+    <label>Филиал
+      <select name="branch" required>
+        <option value="">— выберите —</option>
+        {% for b in ["Некст", "Ровесник", "Спарта", "Волжский"] %}
+          <option value="{{ b }}" {% if branch==b %}selected{% endif %}>{{ b }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>ФИО родителя
+      <input name="parent_name" value="{{ parent_name or '' }}" inputmode="text"
+             pattern="^[А-ЯЁа-яёA-Za-z -]+$" required maxlength="120">
+    </label>
+
+    <label>Телефон родителя
+      <input name="parent_phone" value="{{ parent_phone or '' }}" inputmode="numeric"
+             pattern="8[0-9]{10}" maxlength="11" required
+             placeholder="89000000000">
+    </label>
+
+    <label>ФИО ребёнка
+      <input name="child_name" value="{{ child_name or '' }}" inputmode="text"
+             pattern="^[А-ЯЁа-яёA-Za-z -]+$" required maxlength="120">
+    </label>
+
+    <label>Возрастная группа
+      <select name="age_group" id="age-group" required>
+        <option value="">— выберите —</option>
+        <option value="старшая" {% if age_group=='старшая' %}selected{% endif %}>Старшая</option>
+        <option value="младшая" {% if age_group=='младшая' %}selected{% endif %}>Младшая</option>
+      </select>
+    </label>
+
+    <label>Возраст ученика
+      <select name="age" id="age" required>
+        <option value="">— сначала выберите группу —</option>
+      </select>
+    </label>
+
+    <label>Дата (только воскресенья до 31 июля)
+      <select name="sunday" required>
+        <option value="">— выберите —</option>
+        {% for d in sundays %}
+          <option value="{{ d.isoformat() }}" {% if sunday==d.isoformat() %}selected{% endif %}>
+            {{ fmt(d) }} ({{ ["пн","вт","ср","чт","пт","сб","вс"][d.weekday()] }})
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>Комментарии <span class="hint">осталось <b id="chars">200</b></span>
+      <textarea name="comment" maxlength="200" rows="3"
+                placeholder="Что важно знать о ребёнке">{{ comment or '' }}</textarea>
+    </label>
+
+    <button type="submit">Отправить заявку</button>
+  </form>
+</main>
+<script>
+const AGES = {"старшая": [13,14,15,16,17,18], "младшая": [7,8,9,10,11,12]};
+const groupSel = document.getElementById("age-group");
+const ageSel = document.getElementById("age");
+const savedAge = "{{ request.form.get('age', '') }}";
+
+function fillAges() {
+  const prev = ageSel.value || savedAge;
+  ageSel.innerHTML = '<option value="">— выберите —</option>';
+  const g = groupSel.value;
+  (AGES[g] || []).forEach(a => {
+    const o = document.createElement("option");
+    o.value = a; o.textContent = a + " лет";
+    if (String(a) === String(prev)) o.selected = true;
+    ageSel.appendChild(o);
+  });
+}
+groupSel.addEventListener("change", fillAges);
+fillAges();
+
+document.getElementById("claim-form").addEventListener("submit", e => {
+  const phone = document.querySelector("[name=parent_phone]").value.trim();
+  if (!/^8\d{10}$/.test(phone)) {
+    e.preventDefault();
+    document.querySelector("[name=parent_phone]").focus();
+  }
+});
+
+const ta = document.querySelector("[name=comment]");
+const out = document.getElementById("chars");
+ta.addEventListener("input", () => out.textContent = 200 - ta.value.length);
+out.textContent = 200 - ta.value.length;
+</script>
+</body>
+</html>
